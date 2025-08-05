@@ -1,0 +1,35 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - redis
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env
+    depends_on:
+      - backend
+
+  redis:
+    image: redis:7.2
+    ports:
+      - "6379:6379"
+
+  contract-deployer:
+    build:
+      context: .
+      dockerfile: contracts/Dockerfile
+    env_file:
+      - contracts/.env
+    working_dir: /app
+    command: ["/bin/bash"]
+    tty: true
+    stdin_open: true
+    restart: "no"
